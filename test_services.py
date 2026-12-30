@@ -53,3 +53,19 @@ def test_get_formatted_prereqs_empty(service):
 
     # ASSERT
     assert prereqs_str == "None"
+
+# ST-1 (STU-203): חיפוש קורס ומחלקה לפי מזהה קורס
+def test_get_course_by_id_success(service):
+    course = service.get_course_by_id("901")
+
+    assert course == {"id": "901", "name": "Calculus", "prereqs": []}
+
+def test_get_course_by_id_not_found(service):
+    assert service.get_course_by_id("999") is None
+
+@pytest.mark.parametrize("course_id, expected_dept", [("101", "cs"), ("901", "math")])
+def test_get_department_of_success(service, course_id, expected_dept):
+    assert service.get_department_of(course_id) == expected_dept
+
+def test_get_department_of_not_found(service):
+    assert service.get_department_of("999") is None

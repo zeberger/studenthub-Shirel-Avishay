@@ -26,6 +26,22 @@ class CourseService:
             return None 
         return self.db[dept]
 
+    def get_course_by_id(self, course_id):
+        """מחזירה את מילון הקורס לפי המזהה, או None אם לא נמצא"""
+        for dept_courses in self.db.values():
+            for course in dept_courses:
+                if course["id"] == course_id:
+                    return course
+        return None
+
+    def get_department_of(self, course_id):
+        """מחזירה את מפתח המחלקה של הקורס, או None אם לא נמצא"""
+        for dept, dept_courses in self.db.items():
+            for course in dept_courses:
+                if course["id"] == course_id:
+                    return dept
+        return None
+
     def get_formatted_prereqs(self, course):
         prereq_names = []
         if course["prereqs"]:

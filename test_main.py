@@ -26,8 +26,8 @@ def test_quit_immediately_does_not_crash(monkeypatch, capsys):
 
 
 def test_search_then_quit(monkeypatch, capsys):
-    # סטודנט 1 (Dana, cs) -> מחלקה cs -> בלי ייצוא -> יציאה
-    out = run_main_with_inputs(monkeypatch, capsys, ["1", "cs", "", "q"])
+    # סטודנט 1 (Dana, cs) -> מחלקה cs -> בלי הוספה לעגלה -> בלי ייצוא -> יציאה
+    out = run_main_with_inputs(monkeypatch, capsys, ["1", "cs", "", "", "q"])
     assert "Intro to CS" in out
     assert "Goodbye!" in out
 
@@ -43,7 +43,7 @@ def test_cs_student_sees_real_price_with_10_percent_discount(monkeypatch, capsys
     # Given: Dana, סטודנטית רגילה למדמ"ח
     # When:  היא מחפשת קורסים ב-cs
     # Then:  Data Structures (150) מוצג במחיר 135.00
-    out = run_main_with_inputs(monkeypatch, capsys, ["1", "cs", "", "q"])
+    out = run_main_with_inputs(monkeypatch, capsys, ["1", "cs", "", "", "q"])
     assert "Name: Data Structures, Prereqs: Intro to CS (101), Price: 135.00" in out
 
 
@@ -51,6 +51,40 @@ def test_math_student_sees_real_price_with_fixed_discount(monkeypatch, capsys):
     # Given: Yossi, סטודנט למתמטיקה
     # When:  הוא מחפש קורסים ב-math
     # Then:  Calculus 2 (180) מוצג במחיר 160.00
-    out = run_main_with_inputs(monkeypatch, capsys, ["2", "math", "", "q"])
+    out = run_main_with_inputs(monkeypatch, capsys, ["2", "math", "", "", "q"])
     assert "Name: Calculus 2" in out
     assert "Price: 160.00" in out
+
+
+# --- STU-203 (ST-1): עגלת קניות ---
+
+def test_cart_total_uses_each_courses_own_department(monkeypatch, capsys):
+    # Given: Dana, סטודנטית רגילה למדמ"ח
+    # When:  היא מוסיפה את 202 (cs) ואת 902 (math) ומציגה את העגלה
+    # Then:  202 עם 10% הנחה (135) + 902 במחיר מלא (180) = 315.00
+    out = run_main_with_inputs(monkeypatch, capsys, [
+        "1",
+        "cs", "202", "",
+        "math", "902", "",
+        "cart",
+        "q",
+    ])
+    cart_output = out.split("--- Your cart ---")[1]
+    assert "Name: Data Structures, Price: 135.00" in cart_output
+    assert "Name: Calculus 2, Price: 180.00" in cart_output
+    assert "Total: 315.00" in cart_output
+
+
+def test_add_to_cart_messages(monkeypatch, capsys):
+    # נוסף, כבר בעגלה, ומזהה לא קיים - הודעה ברורה בכל מקרה, בלי קריסה
+    out = run_main_with_inputs(monkeypatch, capsys, [
+        "1",
+        "cs", "202", "",
+        "cs", "202", "",
+        "cs", "999", "",
+        "q",
+    ])
+    assert "Course '202' added to cart." in out
+    assert "Course '202' is already in the cart." in out
+    assert "Course '999' not found." in out
+    assert "Goodbye!" in out
